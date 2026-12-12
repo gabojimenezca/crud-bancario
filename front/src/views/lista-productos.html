@@ -51,15 +51,18 @@
                 </thead>
                 <tbody>
                   @for (fila of (producto.existencias.length ? producto.existencias : [null]); track fila?.inventarioId; let primera = $first) {
-                    <tr
-                      [class.stock-critico]="fila?.stock === 1"
-                      [class.stock-bajo]="fila && fila.stock > 1 && fila.stock <= 5"
-                    >
+                    <tr>
                       @if (fila) {
                         <td>{{ fila.proveedor || '—' }}</td>
                         <td>{{ fila.numeroLote || '—' }}</td>
                         <td>${{ fila.precio | number:'1.2-2' }}</td>
-                        <td>{{ fila.stock }}</td>
+                        <td
+                          [class.stock-critico]="fila.stock === 1"
+                          [class.stock-bajo]="fila.stock > 1 && fila.stock <= 5">
+                          <!-- cambio -->
+
+                          {{ fila.stock }}
+                        </td>
                       } @else {
                         <td colspan="4" class="muted">Sin existencias registradas.</td>
                       }
