@@ -1,0 +1,153 @@
+@if (!sesion.actual()) {
+  <main class="login">
+    <section class="login-card">
+      <div class="marca"><span aria-hidden="true">▦</span> Inventario</div>
+    @if (formularioUsuario()) {
+      <button type="button" class="back" (click)="cerrarFormularioUsuario()" [disabled]="creandoUsuario()">← Volver a iniciar sesión</button>
+      <h1>Nuevo usuario</h1>
+      <form #usuarios="ngForm" class="editor" (ngSubmit)="crearUsuario()">
+        <fieldset [disabled]="creandoUsuario()">
+          <label>Nombre de usuario <input name="usuarioNuevo" [(ngModel)]="usuarioNuevo" required maxlength="100" autocomplete="username"></label>
+          <label>Contraseña <input name="claveNueva" [(ngModel)]="claveNueva" type="password" required minlength="12" maxlength="512" autocomplete="new-password"></label>
+          <p class="muted">Usa al menos 12 caracteres.</p>
+          <label>Confirmar contraseña <input name="confirmarClave" [(ngModel)]="confirmarClave" type="password" required maxlength="512" autocomplete="new-password"></label>
+          @if (errorUsuario()) { <p class="error" role="alert">{{ errorUsuario() }}</p> }
+          <div class="actions">
+            <button class="primary" [disabled]="usuarios.invalid || creandoUsuario()">Guardar usuario</button>
+          </div>
+        </fieldset>
+      </form>
+    } @else {
+      <h1>Iniciar sesión</h1>
+      <p class="muted">Accede al inventario de productos.</p>
+      @if (avisoUsuario()) { <p class="aviso" role="status">{{ avisoUsuario() }}</p> }
+      <form #acceso="ngForm" (ngSubmit)="entrar()">
+        <label>Usuario <input name="usuario" [(ngModel)]="nombreUsuario" required maxlength="100" autocomplete="username"></label>
+        <label>Contraseña <input name="password" [(ngModel)]="password" type="password" required maxlength="512" autocomplete="current-password"></label>
+        @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+        <button class="primary" [disabled]="acceso.invalid || entrando()">{{ entrando() ? 'Ingresando…' : 'Entrar' }}</button>
+      </form>
+      <button type="button" class="registro" (click)="abrirFormularioUsuario()" [disabled]="entrando()">Crear usuario</button>
+    }
+    </section>
+  </main>
+} @else {
+  <header class="top">
+    <div class="shell top-inner">
+      <div class="marca"><span aria-hidden="true">▦</span> Inventario</div>
+      <div class="actions">
+        <button type="button" (click)="sesion.cerrar()">Cerrar sesión</button>
+      </div>
+    </div>
+  </header>
+  <main class="shell content">
+    @if (editor(); as articulo) {
+      <button type="button" class="back" (click)="editor.set(null)" [disabled]="guardando() || guardandoProveedor()">← Volver a productos</button>
+      <h1>{{ editarId === null ? 'Nuevo producto' : 'Editar producto' }}</h1>
+      <form #ficha="ngForm" class="panel editor" (ngSubmit)="guardar(articulo)">
+        <fieldset [disabled]="guardando()">
+          <label>Nombre <input name="nombre" [(ngModel)]="articulo.nombre" required maxlength="150"></label>
+          <label>Descripción <textarea name="descripcion" [(ngModel)]="articulo.descripcion" maxlength="500" rows="3"></textarea></label>
+          <div class="section-head"><h2>Existencias</h2><button type="button" (click)="agregarExistencia(articulo)">Agregar existencia</button></div>
+          @if (!articulo.existencias.length) { <p class="muted">Este producto aún no tiene existencias.</p> }
+          @for (fila of articulo.existencias; track fila; let i = $index) {
+            <fieldset class="existencia">
+              <legend>Existencia {{ i + 1 }}</legend>
+              <label>Proveedor
+                <select aria-label="Proveedor" [(ngModel)]="fila.proveedorId" [name]="'proveedor' + i">
+                  <option [ngValue]="null">Sin proveedor</option>
+                  @for (proveedor of proveedores(); track proveedor.proveedorId) {
+                    <option [ngValue]="proveedor.proveedorId">{{ proveedor.nombre }}</option>
+                  }
+                </select>
+              </label>
+              <label>Lote <input [(ngModel)]="fila.numeroLote" [name]="'lote' + i" maxlength="80"></label>
+              <label>Precio <input type="number" [(ngModel)]="fila.precio" [name]="'precio' + i" required min="0" step="0.01"></label>
+              <label>Stock <input type="number" [(ngModel)]="fila.stock" [name]="'stock' + i" required min="0" max="2147483647" step="1"></label>
+              <button type="button" class="danger" (click)="articulo.existencias.splice(i, 1)" [attr.aria-label]="'Quitar existencia ' + (i + 1)">Quitar</button>
+            </fieldset>
+          }
+          @if (errorCatalogo()) {
+            <p class="error" role="alert">{{ errorCatalogo() }} <button type="button" (click)="cargarProveedores()">Reintentar</button></p>
+          }
+          <details>
+            <summary>Registrar proveedor</summary>
+            <div class="supplier">
+              <label>Nombre del proveedor <input [(ngModel)]="nuevoProveedor" [ngModelOptions]="{standalone: true}" maxlength="150" (keydown.enter)="$event.preventDefault(); crearProveedor()"></label>
+              <button type="button" (click)="crearProveedor()" [disabled]="!nuevoProveedor.trim() || guardandoProveedor()">Crear proveedor</button>
+            </div>
+            @if (errorProveedor()) { <p class="error" role="alert">{{ errorProveedor() }}</p> }
+          </details>
+          @if (errorEditor()) { <p class="error" role="alert">{{ errorEditor() }}</p> }
+          <div class="actions">
+            <button type="button" (click)="editor.set(null)" [disabled]="guardandoProveedor()">Cancelar</button>
+            <button class="primary" [disabled]="ficha.invalid || guardandoProveedor()">Guardar producto</button>
+          </div>
+        </fieldset>
+      </form>
+    } @else {
+      <div class="page-head">
+        <div><h1>Productos</h1><p class="muted">Consulta y actualiza el stock por proveedor o lote.</p></div>
+        <button type="button" class="primary" (click)="abrirEditor()" [disabled]="!!objetivo()">Nuevo producto</button>
+      </div>
+      @if (aviso()) { <p class="aviso" role="status">{{ aviso() }}</p> }
+      @if (objetivo(); as eliminar) {
+        <section class="panel confirm" aria-labelledby="confirmar">
+          <h2 id="confirmar">¿Eliminar {{ eliminar.nombre }}?</h2>
+          <p>También se eliminarán sus existencias.</p>
+          @if (errorEditor()) { <p class="error" role="alert">{{ errorEditor() }}</p> }
+          <div class="actions">
+            <button type="button" (click)="objetivo.set(null); errorEditor.set('')" [disabled]="guardando()">Cancelar</button>
+            <button type="button" class="danger solid" (click)="confirmarEliminacion(eliminar)" [disabled]="guardando()">Confirmar eliminación</button>
+          </div>
+        </section>
+      }
+      <section class="panel listado" aria-label="Listado de productos" [attr.aria-busy]="cargando()">
+        <form class="search" (ngSubmit)="buscar()">
+          <label>Buscar por nombre <input type="search" name="buscar" [(ngModel)]="busqueda" placeholder="Ej. Monitor"></label>
+          <button>Buscar</button>
+        </form>
+        @if (errorLista()) {
+          <p class="error" role="alert">{{ errorLista() }} <button type="button" (click)="buscar()">Reintentar</button></p>
+        } @else if (cargando()) {
+          <p class="muted" role="status">Cargando productos…</p>
+        } @else if (!productos().length) {
+          <p class="empty">No se encontraron productos.</p>
+        } @else {
+          <div class="product-list">
+            @for (producto of productos(); track producto.productoId) {
+              <article class="product">
+                <div class="product-head">
+                  <div><h2>{{ producto.nombre }}</h2>@if (producto.descripcion) { <p class="muted">{{ producto.descripcion }}</p> }</div>
+                  <div class="actions">
+                    <button type="button" (click)="abrirEditor(producto)" [disabled]="!!objetivo()">Editar</button>
+                    <button type="button" class="danger" (click)="objetivo.set(producto); errorEditor.set('')" [disabled]="!!objetivo()">Eliminar</button>
+                  </div>
+                </div>
+                @if (producto.existencias.length) {
+                  <div class="table-wrap">
+                    <table [attr.aria-label]="'Existencias de ' + producto.nombre">
+                      <thead><tr><th scope="col">Proveedor</th><th scope="col">Lote</th><th scope="col">Precio</th><th scope="col">Stock</th></tr></thead>
+                      <tbody>
+                        @for (fila of producto.existencias; track fila.inventarioId) {
+                          <tr><td>{{ fila.proveedor || '—' }}</td><td>{{ fila.numeroLote || '—' }}</td><td>${{ fila.precio | number:'1.2-2' }}</td><td>{{ fila.stock }}</td></tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                } @else { <p class="muted">Sin existencias registradas.</p> }
+              </article>
+            }
+          </div>
+        }
+        @if (pagina() > 1 || haySiguiente()) {
+          <nav class="pager" aria-label="Paginación de productos">
+            <button type="button" (click)="cargar(pagina() - 1)" [disabled]="pagina() === 1 || cargando()">Anterior</button>
+            <span>Página {{ pagina() }}</span>
+            <button type="button" (click)="cargar(pagina() + 1)" [disabled]="!haySiguiente() || cargando()">Siguiente</button>
+          </nav>
+        }
+      </section>
+    }
+  </main>
+}

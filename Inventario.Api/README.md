@@ -1,0 +1,45 @@
+﻿# API de inventario
+
+Requiere el SDK .NET 10 y la base ChallengeInventario creada con el script SQL de esta entrega. El proyecto usa autenticación integrada de Windows para SQL Server Express. Ajusta ConnectionStrings__Inventario si usas otra instancia.
+
+Desde esta carpeta, en PowerShell, genera una clave JWT local:
+
+```powershell
+$jwtBytes = New-Object byte[] 48
+$jwtRandom = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+try { $jwtRandom.GetBytes($jwtBytes) } finally { $jwtRandom.Dispose() }
+dotnet user-secrets set "Jwt:Key" ([Convert]::ToBase64String($jwtBytes))
+```
+
+Crea un usuario local sin guardar su contraseña en el proyecto:
+
+```powershell
+$env:ASPNETCORE_ENVIRONMENT = "Development"
+$env:UsuarioInicial__Nombre = Read-Host "Usuario"
+$env:UsuarioInicial__Password = ([PSCredential]::new($env:UsuarioInicial__Nombre, (Read-Host "Contraseña (mínimo 12 caracteres)" -AsSecureString))).GetNetworkCredential().Password
+try { dotnet run -- --crear-usuario } finally { Remove-Item Env:UsuarioInicial__Password,Env:UsuarioInicial__Nombre }
+```
+
+Arranca la API y abre [Swagger](http://localhost:5080/swagger).
+
+```powershell
+$env:ASPNETCORE_ENVIRONMENT = "Development"
+dotnet run --urls http://localhost:5080
+```
+
+Llama a `POST /api/auth/login` con `nombreUsuario` y `password`. Copia `accessToken` en **Authorize** de Swagger. Los endpoints de productos y proveedores requieren el JWT.
+
+El cuerpo de POST y PUT de productos tiene esta forma. PUT reemplaza el conjunto de existencias del producto.
+
+```json
+{
+  "nombre": "Monitor 50 pulgadas 4K",
+  "descripcion": "Monitor de inventario",
+  "existencias": [
+    { "numeroLote": "LOTE-001", "precio": 250.00, "stock": 10 }
+  ]
+}
+```
+
+Puedes usar `proveedorId`, `numeroLote` o ambos por cada existencia. Crea proveedores mediante `POST /api/proveedores` y busca productos mediante `GET /api/productos?buscar=monitor&pagina=1&limite=25`. El origen de Angular configurado es `http://localhost:4200`.
+
