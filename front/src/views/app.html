@@ -1,0 +1,27 @@
+@if (!sesion.actual()) {
+  <main class="login">
+    <section class="login-card">
+      <div class="marca"><span aria-hidden="true">▦</span> Inventario</div>
+      @if (registroAbierto()) {
+        <app-registro-usuario
+          (cerrarFormularioUsuario)="registroAbierto.set(false)"
+          (usuarioCreado)="usuarioCreado($event)" />
+      } @else {
+        <app-inicio-sesion
+          [(nombreUsuario)]="nombreUsuario"
+          [avisoUsuario]="avisoRegistro()"
+          (abrirFormularioUsuario)="abrirRegistro()" />
+      }
+    </section>
+  </main>
+} @else {
+  <header class="top">
+    <div class="shell top-inner">
+      <div class="marca"><span aria-hidden="true">▦</span> Inventario</div>
+      <button type="button" (click)="cerrarSesion()">Cerrar sesión</button>
+    </div>
+  </header>
+  <main class="shell content">
+    <app-lista-productos />
+  </main>
+}

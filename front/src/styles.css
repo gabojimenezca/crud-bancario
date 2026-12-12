@@ -75,3 +75,4 @@ summary { cursor: pointer; }
 th.accion, td.accion { width: 1%; text-align: center; vertical-align: top; }
 .icono-accion { display: inline-grid; place-items: center; min-width: 2.65rem; padding: 0; }
 .icono-accion span { font-family: "Segoe UI Symbol", "Segoe UI", sans-serif; font-size: 1.2rem; line-height: 1; }
+.error-campo { color: #8b2525; font-weight: 500; }

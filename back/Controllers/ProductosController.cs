@@ -9,11 +9,21 @@ using Microsoft.EntityFrameworkCore;
 [Route("api/productos")]
 public sealed class ProductosController(ProductosService servicio, ILogger<ProductosController> logger) : ControllerBase
 {
+    [EndpointSummary("Consultar límites de stock")]
+    [HttpGet("limites-stock")]
+    public async Task<LimitesStockResponse> LimitesStock([FromServices] ParametrosServicio parametros, CancellationToken ct)
+    {
+        var limites = await parametros.Obtener(ct);
+        return new LimitesStockResponse(limites.StockMin, limites.StockMax);
+    }
+
+    [EndpointSummary("Listar y buscar productos")]
     [HttpGet]
     public Task<List<ProductoResponse>> Listar(string? buscar, CancellationToken ct,
         [Range(1, 1000000)] int pagina = 1, [Range(1, 100)] int limite = 25) =>
         servicio.Listar(buscar, pagina, limite, ct);
 
+    [EndpointSummary("Buscar producto por ID")]
     [HttpGet("{id:int}")]
     public async Task<ActionResult<ProductoResponse>> Obtener(int id, CancellationToken ct)
     {
@@ -21,14 +31,17 @@ public sealed class ProductosController(ProductosService servicio, ILogger<Produ
         return producto is null ? Problem(statusCode: 404, title: "Producto no encontrado.") : producto;
     }
 
+    [EndpointSummary("Ingresar producto")]
     [HttpPost]
     public Task<ActionResult<ProductoResponse>> Crear(ProductoRequest request, CancellationToken ct) =>
         Guardar(null, request, ct);
 
+    [EndpointSummary("Editar producto")]
     [HttpPut("{id:int}")]
     public Task<ActionResult<ProductoResponse>> Actualizar(int id, ProductoRequest request, CancellationToken ct) =>
         Guardar(id, request, ct);
 
+    [EndpointSummary("Eliminar producto")]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Eliminar(int id, CancellationToken ct) =>
         await servicio.Eliminar(id, ct) ? NoContent() : Problem(statusCode: 404, title: "Producto no encontrado.");

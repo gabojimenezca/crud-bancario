@@ -1,0 +1,47 @@
+<button type="button" class="back" (click)="cancelar.emit()" [disabled]="guardando() || guardandoProveedor()">← Volver a productos</button>
+<h1>{{ !producto() ? 'Nuevo producto' : 'Editar producto' }}</h1>
+<form #ficha="ngForm" class="panel editor" (ngSubmit)="guardar(articulo)">
+  <fieldset [disabled]="guardando()">
+    <label>Nombre <input name="nombre" [(ngModel)]="articulo.nombre" required></label>
+    <label>Descripción <textarea name="descripcion" [(ngModel)]="articulo.descripcion" rows="3"></textarea></label>
+    <div class="section-head"><h2>Existencias</h2><button type="button" (click)="agregarExistencia(articulo)">Agregar existencia</button></div>
+    @if (!articulo.existencias.length) { <p class="muted">Este producto aún no tiene existencias.</p> }
+    @for (fila of articulo.existencias; track fila; let i = $index) {
+      <fieldset class="existencia">
+        <legend>Existencia {{ i + 1 }}</legend>
+        <label>Proveedor
+          <select aria-label="Proveedor" [(ngModel)]="fila.proveedorId" [name]="'proveedor' + i">
+            <option [ngValue]="null">Sin proveedor</option>
+            @for (proveedor of proveedores(); track proveedor.proveedorId) {
+              <option [ngValue]="proveedor.proveedorId">{{ proveedor.nombre }}</option>
+            }
+          </select>
+        </label>
+        <label>Lote <input [(ngModel)]="fila.numeroLote" [name]="'lote' + i"></label>
+        <label>Precio <input type="number" [(ngModel)]="fila.precio" [name]="'precio' + i" required step="any"></label>
+        <label>Stock
+          <input type="number" [(ngModel)]="fila.stock" #controlStock="ngModel" [name]="'stock' + i" required step="1"
+            [attr.aria-invalid]="errorStock(fila.stock) && (fila.stock !== null || controlStock.touched) ? 'true' : null"
+            [attr.aria-describedby]="errorStock(fila.stock) && (fila.stock !== null || controlStock.touched) ? 'error-stock-' + i : null">
+          @if (fila.stock !== null || controlStock.touched) {
+            @if (errorStock(fila.stock); as error) {
+              <small class="error-campo" [id]="'error-stock-' + i" aria-live="polite">{{ error }}</small>
+            }
+          }
+        </label>
+        <button type="button" class="danger" (click)="articulo.existencias.splice(i, 1)" [attr.aria-label]="'Quitar existencia ' + (i + 1)">Quitar</button>
+      </fieldset>
+    }
+    @if (errorCatalogo()) {
+      <p class="error" role="alert">{{ errorCatalogo() }} <button type="button" (click)="cargarProveedores()">Reintentar</button></p>
+    }
+    <app-formulario-proveedor
+      (cambioGuardando)="guardandoProveedor.set($event)"
+      (proveedorCreado)="cargarProveedores()" />
+    @if (errorEditor()) { <p class="error" role="alert">{{ errorEditor() }}</p> }
+    <div class="actions">
+      <button type="button" (click)="cancelar.emit()" [disabled]="guardandoProveedor()">Cancelar</button>
+      <button class="primary" [disabled]="ficha.invalid || stockInvalido() || guardandoProveedor()">Guardar producto</button>
+    </div>
+  </fieldset>
+</form>

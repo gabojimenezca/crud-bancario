@@ -9,7 +9,16 @@ using Serilog;
 var provisionar = args.Contains("--crear-usuario");
 var builder = WebApplication.CreateBuilder(args.Where(arg => arg != "--crear-usuario").ToArray());
 builder.Host.UseSerilog((context, configuration) =>
-    configuration.ReadFrom.Configuration(context.Configuration));
+{
+    foreach (var destino in context.Configuration.GetSection("Serilog:WriteTo").GetChildren())
+    {
+        var ruta = destino["Args:path"];
+        if (destino["Name"] == "File" && !string.IsNullOrWhiteSpace(ruta))
+            destino["Args:path"] = Path.GetFullPath(ruta, context.HostingEnvironment.ContentRootPath);
+    }
+
+    configuration.ReadFrom.Configuration(context.Configuration);
+});
 var conexion = builder.Configuration.GetConnectionString("Inventario")
     ?? throw new InvalidOperationException("Configura ConnectionStrings:Inventario.");
 builder.Services.AddDbContext<InventarioDb>(options => options.UseSqlServer(conexion));
@@ -24,6 +33,7 @@ builder.Services.AddCors(options => options.AddPolicy("Angular", policy =>
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
+    options.OperationFilter<ResumenSwaggerFiltro>();
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Type = SecuritySchemeType.Http, Scheme = "bearer", BearerFormat = "JWT"

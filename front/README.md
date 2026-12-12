@@ -9,3 +9,5 @@ Requiere Angular 21 y Node.js 22.12+ de la rama 22, o Node.js 24. Abre esta carp
 El cliente lee la URL de la API desde `public/config.json`. Para producción, ajusta la URL del archivo publicado y configura el origen HTTPS correspondiente en CORS del servidor. El JWT se guarda en la sesión de la pestaña y se envía solo a la API configurada. Si vence o la API devuelve 401, se cierra la sesión.
 
 `npm.cmd run build` compila el cliente en `dist/inventario-cliente/browser`.
+
+npm.cmd start guarda la salida del servidor Angular en ../../logs/front/angular.log y sus errores en angular-error.log. Los mensajes de la aplicación se consultan en la consola del navegador.

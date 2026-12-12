@@ -1,7 +1,8 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { bootstrapApplication } from '@angular/platform-browser';
-import { App } from './app';
-import { API_URL, autenticar } from './api';
+import { App } from './components/app.component';
+import { API_URL } from './services/inventario-api.service';
+import { autenticar } from './interceptors/autenticar.interceptor';
 
 async function iniciar() {
   const respuesta = await fetch(new URL('config.json', document.baseURI));

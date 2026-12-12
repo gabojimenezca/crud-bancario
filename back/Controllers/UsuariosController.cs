@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 [Route("api/usuarios")]
 public sealed class UsuariosController(InventarioDb db, IPasswordHasher<Usuario> hasher) : ControllerBase
 {
+    [EndpointSummary("Crear usuario")]
     [HttpPost]
     [ProducesResponseType<UsuarioCreado>(StatusCodes.Status201Created)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]

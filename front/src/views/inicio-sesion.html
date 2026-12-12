@@ -1,0 +1,10 @@
+<h1>Iniciar sesión</h1>
+<p class="muted">Accede al inventario de productos.</p>
+@if (avisoUsuario()) { <p class="aviso" role="status">{{ avisoUsuario() }}</p> }
+<form #acceso="ngForm" (ngSubmit)="entrar()">
+  <label>Usuario <input name="usuario" [(ngModel)]="nombreUsuario" required autocomplete="username"></label>
+  <label>Contraseña <input name="password" [(ngModel)]="password" type="password" required autocomplete="current-password"></label>
+  @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+  <button class="primary" [disabled]="acceso.invalid || entrando()">{{ entrando() ? 'Ingresando…' : 'Entrar' }}</button>
+</form>
+<button type="button" class="registro" (click)="abrirFormularioUsuario.emit()" [disabled]="entrando()">Crear usuario</button>

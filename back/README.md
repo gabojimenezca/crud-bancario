@@ -45,3 +45,4 @@ El cuerpo de POST y PUT de productos tiene esta forma. PUT reemplaza el conjunto
 
 Puedes usar `proveedorId`, `numeroLote` o ambos por cada existencia. Crea proveedores mediante `POST /api/proveedores` y busca productos mediante `GET /api/productos?buscar=monitor&pagina=1&limite=25`. El origen de Angular configurado es `http://localhost:4200`.
 
+Los logs de Serilog quedan en ../../logs/back respecto a esta carpeta. La ruta se configura en appsettings.json.

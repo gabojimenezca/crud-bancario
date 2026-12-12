@@ -1,0 +1,94 @@
+@if (editor(); as seleccion) {
+  <app-formulario-producto
+    [producto]="seleccion.producto"
+    (cancelar)="editor.set(null)"
+    (guardado)="productoGuardado($event)" />
+} @else {
+  <div class="page-head">
+    <div><h1>Productos</h1><p class="muted">Consulta y actualiza el stock por proveedor o lote.</p></div>
+    <button type="button" class="primary" (click)="abrirEditor()" [disabled]="!!objetivo()">Nuevo producto</button>
+  </div>
+  @if (aviso()) { <p class="aviso" role="status">{{ aviso() }}</p> }
+  @if (objetivo(); as eliminar) {
+    <section class="panel confirm" aria-labelledby="confirmar">
+      <h2 id="confirmar">¿Eliminar {{ eliminar.nombre }}?</h2>
+      <p>También se eliminarán sus existencias.</p>
+      @if (errorEditor()) { <p class="error" role="alert">{{ errorEditor() }}</p> }
+      <div class="actions">
+        <button type="button" (click)="objetivo.set(null); errorEditor.set('')" [disabled]="guardando()">Cancelar</button>
+        <button type="button" class="danger solid" (click)="confirmarEliminacion(eliminar)" [disabled]="guardando()">Confirmar eliminación</button>
+      </div>
+    </section>
+  }
+  <section class="panel listado" aria-label="Listado de productos" [attr.aria-busy]="cargando()">
+    <form class="search" (ngSubmit)="buscar()">
+      <label>Buscar por nombre <input type="search" name="buscar" [(ngModel)]="busqueda" placeholder="Ej. Monitor"></label>
+      <button>Buscar</button>
+    </form>
+    @if (errorLista()) {
+      <p class="error" role="alert">{{ errorLista() }} <button type="button" (click)="buscar()">Reintentar</button></p>
+    } @else if (cargando()) {
+      <p class="muted" role="status">Cargando productos…</p>
+    } @else if (!productos().length) {
+      <p class="empty">No se encontraron productos.</p>
+    } @else {
+      <div class="product-list">
+        @for (producto of productos(); track producto.productoId) {
+          <article class="product">
+            <h2>{{ producto.nombre }}</h2>
+            @if (producto.descripcion) { <p class="muted">{{ producto.descripcion }}</p> }
+            <div class="table-wrap">
+              <table [attr.aria-label]="'Existencias de ' + producto.nombre">
+                <thead>
+                  <tr>
+                    <th scope="col">Proveedor</th>
+                    <th scope="col">Lote</th>
+                    <th scope="col">Precio</th>
+                    <th scope="col">Stock</th>
+                    <th scope="col" class="accion">Editar</th>
+                    <th scope="col" class="accion">Eliminar</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (fila of (producto.existencias.length ? producto.existencias : [null]); track fila?.inventarioId; let primera = $first) {
+                    <tr>
+                      @if (fila) {
+                        <td>{{ fila.proveedor || '—' }}</td>
+                        <td>{{ fila.numeroLote || '—' }}</td>
+                        <td>${{ fila.precio | number:'1.2-2' }}</td>
+                        <td>{{ fila.stock }}</td>
+                      } @else {
+                        <td colspan="4" class="muted">Sin existencias registradas.</td>
+                      }
+                      @if (primera) {
+                        <td class="accion" [attr.rowspan]="producto.existencias.length || 1">
+                          <button type="button" class="icono-accion" (click)="abrirEditor(producto)"
+                            [disabled]="!!objetivo()" [attr.aria-label]="'Editar ' + producto.nombre" title="Editar producto">
+                            <span aria-hidden="true">✎</span>
+                          </button>
+                        </td>
+                        <td class="accion" [attr.rowspan]="producto.existencias.length || 1">
+                          <button type="button" class="icono-accion danger" (click)="objetivo.set(producto); errorEditor.set('')"
+                            [disabled]="!!objetivo()" [attr.aria-label]="'Eliminar ' + producto.nombre" title="Eliminar producto">
+                            <span aria-hidden="true">🗑︎</span>
+                          </button>
+                        </td>
+                      }
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </article>
+        }
+      </div>
+    }
+    @if (pagina() > 1 || haySiguiente()) {
+      <nav class="pager" aria-label="Paginación de productos">
+        <button type="button" (click)="cargar(pagina() - 1)" [disabled]="pagina() === 1 || cargando()">Anterior</button>
+        <span>Página {{ pagina() }}</span>
+        <button type="button" (click)="cargar(pagina() + 1)" [disabled]="!haySiguiente() || cargando()">Siguiente</button>
+      </nav>
+    }
+  </section>
+}

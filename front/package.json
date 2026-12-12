@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "scripts": {
-    "start": "ng serve --host localhost --port 4200",
+    "start": "node scripts/iniciar.mjs",
     "build": "ng build"
   },
   "dependencies": {

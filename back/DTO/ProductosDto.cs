@@ -16,3 +16,5 @@ public sealed record ProductoResponse(int ProductoId, string Nombre, string? Des
 
 public sealed record ExistenciaResponse(int InventarioId, int? ProveedorId, string? Proveedor,
     string? NumeroLote, decimal Precio, int Stock);
+
+public sealed record LimitesStockResponse(int Minimo, int Maximo);

@@ -1,0 +1,8 @@
+<details>
+  <summary>Registrar proveedor</summary>
+  <div class="supplier">
+    <label>Nombre del proveedor <input [(ngModel)]="nuevoProveedor" [ngModelOptions]="{standalone: true}" (keydown.enter)="$event.preventDefault(); crearProveedor()"></label>
+    <button type="button" (click)="crearProveedor()" [disabled]="!nuevoProveedor.trim() || guardando()">Crear proveedor</button>
+  </div>
+  @if (errorProveedor()) { <p class="error" role="alert">{{ errorProveedor() }}</p> }
+</details>

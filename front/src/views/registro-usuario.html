@@ -1,0 +1,13 @@
+<button type="button" class="back" (click)="cerrarFormularioUsuario.emit()" [disabled]="creandoUsuario()">← Volver a iniciar sesión</button>
+<h1>Nuevo usuario</h1>
+<form #usuarios="ngForm" class="editor" (ngSubmit)="crearUsuario()">
+  <fieldset [disabled]="creandoUsuario()">
+    <label>Nombre de usuario <input name="usuarioNuevo" [(ngModel)]="usuarioNuevo" required autocomplete="username"></label>
+    <label>Contraseña <input name="claveNueva" [(ngModel)]="claveNueva" type="password" required autocomplete="new-password"></label>
+    <label>Confirmar contraseña <input name="confirmarClave" [(ngModel)]="confirmarClave" type="password" required autocomplete="new-password"></label>
+    @if (errorUsuario()) { <p class="error" role="alert">{{ errorUsuario() }}</p> }
+    <div class="actions">
+      <button class="primary" [disabled]="usuarios.invalid || creandoUsuario()">Guardar usuario</button>
+    </div>
+  </fieldset>
+</form>
