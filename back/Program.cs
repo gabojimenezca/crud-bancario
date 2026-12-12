@@ -24,6 +24,7 @@ var conexion = builder.Configuration.GetConnectionString("Inventario")
 builder.Services.AddDbContext<InventarioDb>(options => options.UseSqlServer(conexion));
 builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
 builder.Services.AddScoped<ProductosService>();
+builder.Services.AddScoped<IngresosService>();
 builder.Services.AddScoped<ParametrosServicio>();
 builder.Services.AddControllers(options => options.Filters.Add<ValidarParametrosFiltro>());
 builder.Services.AddProblemDetails();

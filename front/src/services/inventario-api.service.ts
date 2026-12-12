@@ -24,9 +24,11 @@ export class InventarioApi {
   productos(buscar: string, pagina: number, limite: number) {
     return this.http.get<Producto[]>(this.url + '/productos', { params: { buscar, pagina, limite } });
   }
-  guardar(producto: ProductoInput, id: number | null) {
+  guardar(producto: ProductoInput, id: number | null, clave: string | null) {
     return id === null
-      ? this.http.post<Producto>(this.url + '/productos', producto)
+      ? this.http.post<Producto>(this.url + '/productos', producto, {
+          headers: clave ? { 'Idempotency-Key': clave } : undefined,
+        })
       : this.http.put<Producto>(this.url + '/productos/' + id, producto);
   }
   eliminar(id: number) {

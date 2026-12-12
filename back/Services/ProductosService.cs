@@ -48,8 +48,9 @@ public sealed class ProductosService(InventarioDb db)
             await db.Proveedores.CountAsync(p => proveedores.Contains(p.ProveedorId), ct) != proveedores.Length)
             return (null, "Uno o más proveedores no existen.");
 
-        await using var transaction = await db.Database.BeginTransactionAsync(
-            System.Data.IsolationLevel.Serializable, ct);
+        await using var transaction = db.Database.CurrentTransaction is null
+            ? await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable, ct)
+            : null;
         var producto = id.HasValue
             ? await db.Productos.Include(p => p.Existencias).SingleOrDefaultAsync(p => p.ProductoId == id, ct)
             : new Producto();
@@ -77,7 +78,8 @@ public sealed class ProductosService(InventarioDb db)
         producto.Existencias.AddRange(nuevas);
         await db.SaveChangesAsync(ct);
         var resultado = await Obtener(producto.ProductoId, ct);
-        await transaction.CommitAsync(ct);
+        if (transaction is not null)
+            await transaction.CommitAsync(ct);
         return (resultado, null);
     }
 

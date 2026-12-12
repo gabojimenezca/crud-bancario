@@ -9,6 +9,13 @@ public sealed class InventarioDb(DbContextOptions<InventarioDb> options) : DbCon
 
     protected override void OnModelCreating(ModelBuilder model)
     {
+        model.Entity<IngresoIdempotente>(entity =>
+        {
+            entity.ToTable("IngresosIdempotentes");
+            entity.HasKey(i => new { i.UsuarioId, i.ClaveHash });
+            entity.Property(i => i.ClaveHash).HasColumnType("char(64)");
+            entity.Property(i => i.SolicitudHash).HasColumnType("char(64)");
+        });
         model.Entity<Parametros>(entity =>
         {
             entity.ToTable("Parametros");

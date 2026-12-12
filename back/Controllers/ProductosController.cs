@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
@@ -33,8 +34,35 @@ public sealed class ProductosController(ProductosService servicio, ILogger<Produ
 
     [EndpointSummary("Ingresar producto")]
     [HttpPost]
-    public Task<ActionResult<ProductoResponse>> Crear(ProductoRequest request, CancellationToken ct) =>
-        Guardar(null, request, ct);
+    public async Task<ActionResult<ProductoResponse>> Crear(ProductoRequest request,
+        [FromHeader(Name = "Idempotency-Key"), StringLength(100)] string? clave,
+        [FromServices] IngresosService ingresos, CancellationToken ct)
+    {
+        if (!Request.Headers.TryGetValue("Idempotency-Key", out var valores))
+            return await Guardar(null, request, ct);
+        if (valores.Count != 1 || clave is null ||
+            !System.Text.RegularExpressions.Regex.IsMatch(clave, @"\A[A-Za-z0-9._:-]{1,100}\z"))
+            return Problem(statusCode: 400, title: "Usa de 1 a 100 caracteres válidos en Idempotency-Key.");
+        if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var usuarioId))
+            return Unauthorized();
+
+        try
+        {
+            var ingreso = await ingresos.Crear(usuarioId, clave, request, ct);
+            if (ingreso.Error is not null)
+                return Problem(statusCode: ingreso.Conflicto ? 409 : 400, title: ingreso.Error);
+            return CreatedAtAction(nameof(Obtener), new { id = ingreso.Producto!.ProductoId }, ingreso.Producto);
+        }
+        catch (SqlException ex) when (ex.Number == 50011)
+        {
+            return Problem(statusCode: 503, title: "El ingreso sigue en proceso. Reintenta con la misma clave.");
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 or 547 })
+        {
+            logger.LogWarning(ex, "Conflicto al ingresar el producto con clave de idempotencia.");
+            return Problem(statusCode: 409, title: "El inventario contiene una combinación duplicada o una referencia inválida.");
+        }
+    }
 
     [EndpointSummary("Editar producto")]
     [HttpPut("{id:int}")]

@@ -84,5 +84,17 @@ IF NOT EXISTS (SELECT 1 FROM dbo.Parametros WITH (UPDLOCK, HOLDLOCK) WHERE Id = 
     )
     VALUES (1, 100, 512, 150, 500, 150, 80, 2147483647, 9999999999999999.99, 2, 2147483647);';
 
+IF OBJECT_ID(N'dbo.IngresosIdempotentes', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.IngresosIdempotentes (
+        UsuarioId int NOT NULL,
+        ClaveHash char(64) NOT NULL,
+        SolicitudHash char(64) NOT NULL,
+        RespuestaJson nvarchar(max) NOT NULL,
+        CONSTRAINT PK_IngresosIdempotentes PRIMARY KEY (UsuarioId, ClaveHash),
+        CONSTRAINT CK_IngresosIdempotentes_Respuesta CHECK (ISJSON(RespuestaJson) = 1)
+    );
+END;
+
 COMMIT TRANSACTION;
 GO

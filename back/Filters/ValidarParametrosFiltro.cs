@@ -7,7 +7,10 @@ public sealed class ValidarParametrosFiltro(ParametrosServicio servicio) : IAsyn
     {
         var solicitud = context.ActionArguments.Values.FirstOrDefault(
             valor => valor is LoginRequest or CrearUsuarioRequest or ProductoRequest or ProveedorRequest);
-        if (solicitud is null)
+        // Un ingreso con clave primero comprueba si ya tiene un resultado guardado.
+        if (solicitud is null ||
+            (solicitud is ProductoRequest && HttpMethods.IsPost(context.HttpContext.Request.Method) &&
+                context.HttpContext.Request.Headers.ContainsKey("Idempotency-Key")))
         {
             await next();
             return;
@@ -33,7 +36,7 @@ public sealed class ValidarParametrosFiltro(ParametrosServicio servicio) : IAsyn
         context.Result = new BadRequestObjectResult(new ProblemDetails { Status = 400, Title = error });
     }
 
-    private static string? ValidarProducto(Parametros p, ProductoRequest producto)
+    public static string? ValidarProducto(Parametros p, ProductoRequest producto)
     {
         if (producto.Nombre.Trim().Length > p.LongitudProducto)
             return $"El nombre del producto admite hasta {p.LongitudProducto} caracteres.";

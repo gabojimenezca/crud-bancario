@@ -15,6 +15,7 @@ export class FormularioProductoComponent implements OnInit {
   private readonly api = inject(InventarioApi);
   private readonly destroyRef = inject(DestroyRef);
   private catalogo?: Subscription;
+  private ingreso?: { cuerpo: string; clave: string };
   readonly producto = input<Producto | null>(null);
   readonly cancelar = output<void>();
   readonly guardado = output<boolean>();
@@ -85,11 +86,23 @@ export class FormularioProductoComponent implements OnInit {
       return;
     }
     const id = this.producto()?.productoId ?? null;
+    const solicitud = { nombre, descripcion: producto.descripcion?.trim() || null, existencias };
+    let clave: string | null = null;
+    if (id === null) {
+      const cuerpo = JSON.stringify(solicitud);
+      if (this.ingreso?.cuerpo !== cuerpo) {
+        this.ingreso = { cuerpo, clave: crypto.randomUUID() };
+      }
+      clave = this.ingreso.clave;
+    }
     this.guardando.set(true);
-    this.api.guardar({ nombre, descripcion: producto.descripcion?.trim() || null, existencias }, id)
+    this.api.guardar(solicitud, id, clave)
       .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.guardando.set(false)))
       .subscribe({
-        next: () => this.guardado.emit(id === null),
+        next: () => {
+          this.ingreso = undefined;
+          this.guardado.emit(id === null);
+        },
         error: error => this.errorEditor.set(mensaje(error, 'No se pudo guardar el producto')),
       });
   }
