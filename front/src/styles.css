@@ -76,3 +76,16 @@ th.accion, td.accion { width: 1%; text-align: center; vertical-align: top; }
 .icono-accion { display: inline-grid; place-items: center; min-width: 2.65rem; padding: 0; }
 .icono-accion span { font-family: "Segoe UI Symbol", "Segoe UI", sans-serif; font-size: 1.2rem; line-height: 1; }
 .error-campo { color: #8b2525; font-weight: 500; }
+
+tr.stock-critico {
+  background-color: #fee2e2;
+  color: #b91c1c;
+  font-weight: 700;
+}
+
+tr.stock-bajo {
+  color: #854d0e;
+  background-color: #fef3c7;
+  font-weight: 700;
+}
+
