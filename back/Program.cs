@@ -87,7 +87,7 @@ if (provisionar)
     var nombre = builder.Configuration["UsuarioInicial:Nombre"]?.Trim();
     var password = builder.Configuration["UsuarioInicial:Password"];
     var parametros = await scope.ServiceProvider.GetRequiredService<ParametrosServicio>().Obtener();
-    var errorUsuario = ParametrosServicio.ValidarUsuario(parametros, nombre, password, true);
+    var errorUsuario = ParametrosServicio.ValidarUsuario(parametros, nombre, password);
     if (errorUsuario is not null)
         throw new InvalidOperationException(errorUsuario);
     if (await db.Usuarios.AnyAsync(u => u.NombreUsuario == nombre))

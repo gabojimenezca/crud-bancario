@@ -22,4 +22,4 @@ export interface Producto extends ProductoInput {
 }
 export interface LoginResponse { accessToken: string; expiresIn: number; }
 
-export interface LimitesStock { minimo: number; maximo: number; }
+export interface LimitesStock { valor: number; }

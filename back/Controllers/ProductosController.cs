@@ -14,7 +14,7 @@ public sealed class ProductosController(ProductosService servicio, ILogger<Produ
     public async Task<LimitesStockResponse> LimitesStock([FromServices] ParametrosServicio parametros, CancellationToken ct)
     {
         var limites = await parametros.Obtener(ct);
-        return new LimitesStockResponse(limites.StockMin, limites.StockMax);
+        return new LimitesStockResponse(limites.Stock);
     }
 
     [EndpointSummary("Listar y buscar productos")]

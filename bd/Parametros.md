@@ -6,8 +6,8 @@ En instalaciones existentes, ejecuta [CrearParametros.sql](CrearParametros.sql) 
 SELECT * FROM dbo.Parametros;
 
 UPDATE dbo.Parametros
-SET PasswordMin = 14, StockMax = 10000
+SET LongitudPassword = 120, Stock = 10000
 WHERE Id = 1;
 ```
 
-La API lee esta fila al validar cada petición de creación o modificación y al validar el login. El mínimo de contraseña se aplica al registro y a la creación por consola. Los cambios se aplican a nuevas peticiones y no alteran registros existentes. Los límites que protege SQL Server en las columnas y restricciones siguen vigentes.
+La API lee esta fila al validar cada petición de creación o modificación y al validar el login. Cada columna guarda un solo valor de referencia. Los campos obligatorios se validan por separado. Los cambios se aplican a nuevas peticiones y no alteran registros existentes. Los límites que protege SQL Server en las columnas y restricciones siguen vigentes.

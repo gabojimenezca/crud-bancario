@@ -59,9 +59,10 @@ export class FormularioProductoComponent implements OnInit {
   errorStock(stock: number | null) {
     if (stock === null) return 'Escribe una cantidad de stock.';
     if (!Number.isInteger(stock)) return 'El stock debe ser un número entero.';
+    if (stock < 0) return 'El stock no puede ser negativo.';
     const limites = this.limitesStock();
-    if (limites && (stock < limites.minimo || stock > limites.maximo)) {
-      return 'El stock debe estar entre ' + limites.minimo + ' y ' + limites.maximo + '.';
+    if (limites && (stock > limites.valor)) {
+      return 'El stock debe estar entre 0 y ' + limites.valor + '.';
     }
     return '';
   }

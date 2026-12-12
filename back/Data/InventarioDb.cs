@@ -13,8 +13,7 @@ public sealed class InventarioDb(DbContextOptions<InventarioDb> options) : DbCon
         {
             entity.ToTable("Parametros");
             entity.Property(p => p.Id).ValueGeneratedNever();
-            entity.Property(p => p.PrecioMin).HasPrecision(18, 2);
-            entity.Property(p => p.PrecioMax).HasPrecision(18, 2);
+            entity.Property(p => p.Precio).HasPrecision(18, 2);
         });
         model.Entity<Usuario>(entity =>
         {

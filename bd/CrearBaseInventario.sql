@@ -56,42 +56,33 @@ IF OBJECT_ID(N'dbo.Parametros', N'U') IS NULL
 BEGIN
     CREATE TABLE dbo.Parametros (
         Id int NOT NULL CONSTRAINT PK_Parametros PRIMARY KEY,
-        UsuarioNombreMax int NOT NULL,
-        PasswordMin int NOT NULL,
-        PasswordMax int NOT NULL,
-        ProductoNombreMax int NOT NULL,
-        DescripcionMax int NOT NULL,
-        ProveedorNombreMax int NOT NULL,
-        LoteMax int NOT NULL,
-        ProveedorIdMin int NOT NULL,
-        ProveedorIdMax int NOT NULL,
-        PrecioMin decimal(18,2) NOT NULL,
-        PrecioMax decimal(18,2) NOT NULL,
+        LongitudUsuario int NOT NULL,
+        LongitudPassword int NOT NULL,
+        LongitudProducto int NOT NULL,
+        LongitudDescripcion int NOT NULL,
+        LongitudProveedor int NOT NULL,
+        LongitudLote int NOT NULL,
+        ProveedorId int NOT NULL,
+        Precio decimal(18,2) NOT NULL,
         PrecioDecimales int NOT NULL,
-        StockMin int NOT NULL,
-        StockMax int NOT NULL,
+        Stock int NOT NULL,
         CONSTRAINT CK_Parametros_Id CHECK (Id = 1),
         CONSTRAINT CK_Parametros_Longitudes CHECK (
-            UsuarioNombreMax BETWEEN 1 AND 100
-            AND PasswordMax BETWEEN 1 AND 512 AND PasswordMin BETWEEN 1 AND PasswordMax
-            AND ProductoNombreMax BETWEEN 1 AND 150 AND DescripcionMax BETWEEN 0 AND 500
-            AND ProveedorNombreMax BETWEEN 1 AND 150 AND LoteMax BETWEEN 1 AND 80
+            LongitudUsuario BETWEEN 1 AND 100 AND LongitudPassword BETWEEN 1 AND 512
+            AND LongitudProducto BETWEEN 1 AND 150 AND LongitudDescripcion BETWEEN 0 AND 500
+            AND LongitudProveedor BETWEEN 1 AND 150 AND LongitudLote BETWEEN 1 AND 80
         ),
-        CONSTRAINT CK_Parametros_Rangos CHECK (
-            ProveedorIdMin >= 1 AND ProveedorIdMax >= ProveedorIdMin
-            AND PrecioMin >= 0 AND PrecioMax >= PrecioMin AND PrecioDecimales BETWEEN 0 AND 2
-            AND StockMin >= 0 AND StockMax >= StockMin
-        )
+        CONSTRAINT CK_Parametros_Rangos CHECK (ProveedorId >= 1 AND Precio >= 0 AND PrecioDecimales BETWEEN 0 AND 2 AND Stock >= 0)
     );
 END;
 
+EXEC sys.sp_executesql N'
 IF NOT EXISTS (SELECT 1 FROM dbo.Parametros WITH (UPDLOCK, HOLDLOCK) WHERE Id = 1)
     INSERT dbo.Parametros (
-        Id, UsuarioNombreMax, PasswordMin, PasswordMax, ProductoNombreMax, DescripcionMax,
-        ProveedorNombreMax, LoteMax, ProveedorIdMin, ProveedorIdMax,
-        PrecioMin, PrecioMax, PrecioDecimales, StockMin, StockMax
+        Id, LongitudUsuario, LongitudPassword, LongitudProducto, LongitudDescripcion,
+        LongitudProveedor, LongitudLote, ProveedorId, Precio, PrecioDecimales, Stock
     )
-    VALUES (1, 100, 12, 512, 150, 500, 150, 80, 1, 2147483647, 0, 9999999999999999.99, 2, 0, 2147483647);
+    VALUES (1, 100, 512, 150, 500, 150, 80, 2147483647, 9999999999999999.99, 2, 2147483647);';
 
 COMMIT TRANSACTION;
 GO
