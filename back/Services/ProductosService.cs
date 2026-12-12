@@ -1,4 +1,4 @@
-﻿using System.Linq.Expressions;
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 
 public sealed class ProductosService(InventarioDb db)
@@ -31,8 +31,6 @@ public sealed class ProductosService(InventarioDb db)
             return (null, "Cada existencia debe ser un objeto.");
         if (filas.Any(i => i.ProveedorId is null && string.IsNullOrWhiteSpace(i.NumeroLote)))
             return (null, "Cada existencia requiere un proveedor o un número de lote.");
-        if (filas.Any(i => i.Precio.HasValue && decimal.Round(i.Precio.Value, 2) != i.Precio.Value))
-            return (null, "El precio admite hasta dos decimales.");
 
         var nuevas = filas.Select(i => new Existencia
         {

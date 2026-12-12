@@ -2,6 +2,8 @@
 
 Requiere el SDK .NET 10 y la base ChallengeInventario creada con el [script SQL](../bd/CrearBaseInventario.sql). El proyecto usa autenticación integrada de Windows para SQL Server Express. Ajusta ConnectionStrings__Inventario si usas otra instancia.
 
+Los límites de validación se configuran en [dbo.Parametros](../bd/Parametros.md).
+
 Desde esta carpeta, en PowerShell, genera una clave JWT local:
 
 ```powershell
@@ -16,7 +18,7 @@ Crea un usuario local sin guardar su contraseña en el proyecto:
 ```powershell
 $env:ASPNETCORE_ENVIRONMENT = "Development"
 $env:UsuarioInicial__Nombre = Read-Host "Usuario"
-$env:UsuarioInicial__Password = ([PSCredential]::new($env:UsuarioInicial__Nombre, (Read-Host "Contraseña (mínimo 12 caracteres)" -AsSecureString))).GetNetworkCredential().Password
+$env:UsuarioInicial__Password = ([PSCredential]::new($env:UsuarioInicial__Nombre, (Read-Host "Contraseña" -AsSecureString))).GetNetworkCredential().Password
 try { dotnet run -- --crear-usuario } finally { Remove-Item Env:UsuarioInicial__Password,Env:UsuarioInicial__Nombre }
 ```
 

@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -8,13 +8,15 @@ using Serilog;
 
 var provisionar = args.Contains("--crear-usuario");
 var builder = WebApplication.CreateBuilder(args.Where(arg => arg != "--crear-usuario").ToArray());
-builder.Host.UseSerilog((_, configuration) => configuration.WriteTo.Console());
+builder.Host.UseSerilog((context, configuration) =>
+    configuration.ReadFrom.Configuration(context.Configuration));
 var conexion = builder.Configuration.GetConnectionString("Inventario")
     ?? throw new InvalidOperationException("Configura ConnectionStrings:Inventario.");
 builder.Services.AddDbContext<InventarioDb>(options => options.UseSqlServer(conexion));
 builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
 builder.Services.AddScoped<ProductosService>();
-builder.Services.AddControllers();
+builder.Services.AddScoped<ParametrosServicio>();
+builder.Services.AddControllers(options => options.Filters.Add<ValidarParametrosFiltro>());
 builder.Services.AddProblemDetails();
 builder.Services.AddCors(options => options.AddPolicy("Angular", policy =>
     policy.WithOrigins(builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ?? [])
@@ -74,13 +76,15 @@ if (provisionar)
     var db = scope.ServiceProvider.GetRequiredService<InventarioDb>();
     var nombre = builder.Configuration["UsuarioInicial:Nombre"]?.Trim();
     var password = builder.Configuration["UsuarioInicial:Password"];
-    if (string.IsNullOrEmpty(nombre) || nombre.Length > 100 || password is null || password.Length < 12)
-        throw new InvalidOperationException("Configura UsuarioInicial:Nombre y una contraseña de al menos 12 caracteres.");
+    var parametros = await scope.ServiceProvider.GetRequiredService<ParametrosServicio>().Obtener();
+    var errorUsuario = ParametrosServicio.ValidarUsuario(parametros, nombre, password, true);
+    if (errorUsuario is not null)
+        throw new InvalidOperationException(errorUsuario);
     if (await db.Usuarios.AnyAsync(u => u.NombreUsuario == nombre))
         throw new InvalidOperationException("El nombre de usuario ya existe.");
-    var usuario = new Usuario { NombreUsuario = nombre };
+    var usuario = new Usuario { NombreUsuario = nombre! };
     usuario.PasswordHash = scope.ServiceProvider.GetRequiredService<IPasswordHasher<Usuario>>()
-        .HashPassword(usuario, password);
+        .HashPassword(usuario, password!);
     db.Usuarios.Add(usuario);
     await db.SaveChangesAsync();
     Console.WriteLine("Usuario creado.");

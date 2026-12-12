@@ -96,8 +96,8 @@ export class App {
     this.errorUsuario.set('');
     this.avisoUsuario.set('');
     const nombre = this.usuarioNuevo.trim();
-    if (!nombre || this.claveNueva.length < 12) {
-      this.errorUsuario.set('Escribe un nombre y una contraseña de al menos 12 caracteres.');
+    if (!nombre) {
+      this.errorUsuario.set('Escribe un nombre de usuario.');
       return;
     }
     if (this.claveNueva !== this.confirmarClave) {
@@ -206,7 +206,7 @@ export class App {
 
   crearProveedor() {
     const nombre = this.nuevoProveedor.trim();
-    if (!nombre || nombre.length > 150 || this.guardandoProveedor()) return;
+    if (!nombre || this.guardandoProveedor()) return;
     const token = this.sesion.actual()?.token;
     this.errorProveedor.set('');
     this.guardandoProveedor.set(true);

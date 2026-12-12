@@ -7,10 +7,9 @@
       <h1>Nuevo usuario</h1>
       <form #usuarios="ngForm" class="editor" (ngSubmit)="crearUsuario()">
         <fieldset [disabled]="creandoUsuario()">
-          <label>Nombre de usuario <input name="usuarioNuevo" [(ngModel)]="usuarioNuevo" required maxlength="100" autocomplete="username"></label>
-          <label>Contraseña <input name="claveNueva" [(ngModel)]="claveNueva" type="password" required minlength="12" maxlength="512" autocomplete="new-password"></label>
-          <p class="muted">Usa al menos 12 caracteres.</p>
-          <label>Confirmar contraseña <input name="confirmarClave" [(ngModel)]="confirmarClave" type="password" required maxlength="512" autocomplete="new-password"></label>
+          <label>Nombre de usuario <input name="usuarioNuevo" [(ngModel)]="usuarioNuevo" required autocomplete="username"></label>
+          <label>Contraseña <input name="claveNueva" [(ngModel)]="claveNueva" type="password" required autocomplete="new-password"></label>
+          <label>Confirmar contraseña <input name="confirmarClave" [(ngModel)]="confirmarClave" type="password" required autocomplete="new-password"></label>
           @if (errorUsuario()) { <p class="error" role="alert">{{ errorUsuario() }}</p> }
           <div class="actions">
             <button class="primary" [disabled]="usuarios.invalid || creandoUsuario()">Guardar usuario</button>
@@ -22,8 +21,8 @@
       <p class="muted">Accede al inventario de productos.</p>
       @if (avisoUsuario()) { <p class="aviso" role="status">{{ avisoUsuario() }}</p> }
       <form #acceso="ngForm" (ngSubmit)="entrar()">
-        <label>Usuario <input name="usuario" [(ngModel)]="nombreUsuario" required maxlength="100" autocomplete="username"></label>
-        <label>Contraseña <input name="password" [(ngModel)]="password" type="password" required maxlength="512" autocomplete="current-password"></label>
+        <label>Usuario <input name="usuario" [(ngModel)]="nombreUsuario" required autocomplete="username"></label>
+        <label>Contraseña <input name="password" [(ngModel)]="password" type="password" required autocomplete="current-password"></label>
         @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
         <button class="primary" [disabled]="acceso.invalid || entrando()">{{ entrando() ? 'Ingresando…' : 'Entrar' }}</button>
       </form>
@@ -46,8 +45,8 @@
       <h1>{{ editarId === null ? 'Nuevo producto' : 'Editar producto' }}</h1>
       <form #ficha="ngForm" class="panel editor" (ngSubmit)="guardar(articulo)">
         <fieldset [disabled]="guardando()">
-          <label>Nombre <input name="nombre" [(ngModel)]="articulo.nombre" required maxlength="150"></label>
-          <label>Descripción <textarea name="descripcion" [(ngModel)]="articulo.descripcion" maxlength="500" rows="3"></textarea></label>
+          <label>Nombre <input name="nombre" [(ngModel)]="articulo.nombre" required></label>
+          <label>Descripción <textarea name="descripcion" [(ngModel)]="articulo.descripcion" rows="3"></textarea></label>
           <div class="section-head"><h2>Existencias</h2><button type="button" (click)="agregarExistencia(articulo)">Agregar existencia</button></div>
           @if (!articulo.existencias.length) { <p class="muted">Este producto aún no tiene existencias.</p> }
           @for (fila of articulo.existencias; track fila; let i = $index) {
@@ -61,9 +60,9 @@
                   }
                 </select>
               </label>
-              <label>Lote <input [(ngModel)]="fila.numeroLote" [name]="'lote' + i" maxlength="80"></label>
-              <label>Precio <input type="number" [(ngModel)]="fila.precio" [name]="'precio' + i" required min="0" step="0.01"></label>
-              <label>Stock <input type="number" [(ngModel)]="fila.stock" [name]="'stock' + i" required min="0" max="2147483647" step="1"></label>
+              <label>Lote <input [(ngModel)]="fila.numeroLote" [name]="'lote' + i"></label>
+              <label>Precio <input type="number" [(ngModel)]="fila.precio" [name]="'precio' + i" required step="any"></label>
+              <label>Stock <input type="number" [(ngModel)]="fila.stock" [name]="'stock' + i" required step="1"></label>
               <button type="button" class="danger" (click)="articulo.existencias.splice(i, 1)" [attr.aria-label]="'Quitar existencia ' + (i + 1)">Quitar</button>
             </fieldset>
           }
@@ -73,7 +72,7 @@
           <details>
             <summary>Registrar proveedor</summary>
             <div class="supplier">
-              <label>Nombre del proveedor <input [(ngModel)]="nuevoProveedor" [ngModelOptions]="{standalone: true}" maxlength="150" (keydown.enter)="$event.preventDefault(); crearProveedor()"></label>
+              <label>Nombre del proveedor <input [(ngModel)]="nuevoProveedor" [ngModelOptions]="{standalone: true}" (keydown.enter)="$event.preventDefault(); crearProveedor()"></label>
               <button type="button" (click)="crearProveedor()" [disabled]="!nuevoProveedor.trim() || guardandoProveedor()">Crear proveedor</button>
             </div>
             @if (errorProveedor()) { <p class="error" role="alert">{{ errorProveedor() }}</p> }
@@ -117,25 +116,50 @@
           <div class="product-list">
             @for (producto of productos(); track producto.productoId) {
               <article class="product">
-                <div class="product-head">
-                  <div><h2>{{ producto.nombre }}</h2>@if (producto.descripcion) { <p class="muted">{{ producto.descripcion }}</p> }</div>
-                  <div class="actions">
-                    <button type="button" (click)="abrirEditor(producto)" [disabled]="!!objetivo()">Editar</button>
-                    <button type="button" class="danger" (click)="objetivo.set(producto); errorEditor.set('')" [disabled]="!!objetivo()">Eliminar</button>
-                  </div>
+                <h2>{{ producto.nombre }}</h2>
+                @if (producto.descripcion) { <p class="muted">{{ producto.descripcion }}</p> }
+                <div class="table-wrap">
+                  <table [attr.aria-label]="'Existencias de ' + producto.nombre">
+                    <thead>
+                      <tr>
+                        <th scope="col">Proveedor</th>
+                        <th scope="col">Lote</th>
+                        <th scope="col">Precio</th>
+                        <th scope="col">Stock</th>
+                        <th scope="col" class="accion">Editar</th>
+                        <th scope="col" class="accion">Eliminar</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (fila of (producto.existencias.length ? producto.existencias : [null]); track fila?.inventarioId; let primera = $first) {
+                        <tr>
+                          @if (fila) {
+                            <td>{{ fila.proveedor || '—' }}</td>
+                            <td>{{ fila.numeroLote || '—' }}</td>
+                            <td>${{ fila.precio | number:'1.2-2' }}</td>
+                            <td>{{ fila.stock }}</td>
+                          } @else {
+                            <td colspan="4" class="muted">Sin existencias registradas.</td>
+                          }
+                          @if (primera) {
+                            <td class="accion" [attr.rowspan]="producto.existencias.length || 1">
+                              <button type="button" class="icono-accion" (click)="abrirEditor(producto)"
+                                [disabled]="!!objetivo()" [attr.aria-label]="'Editar ' + producto.nombre" title="Editar producto">
+                                <span aria-hidden="true">✎</span>
+                              </button>
+                            </td>
+                            <td class="accion" [attr.rowspan]="producto.existencias.length || 1">
+                              <button type="button" class="icono-accion danger" (click)="objetivo.set(producto); errorEditor.set('')"
+                                [disabled]="!!objetivo()" [attr.aria-label]="'Eliminar ' + producto.nombre" title="Eliminar producto">
+                                <span aria-hidden="true">🗑︎</span>
+                              </button>
+                            </td>
+                          }
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
                 </div>
-                @if (producto.existencias.length) {
-                  <div class="table-wrap">
-                    <table [attr.aria-label]="'Existencias de ' + producto.nombre">
-                      <thead><tr><th scope="col">Proveedor</th><th scope="col">Lote</th><th scope="col">Precio</th><th scope="col">Stock</th></tr></thead>
-                      <tbody>
-                        @for (fila of producto.existencias; track fila.inventarioId) {
-                          <tr><td>{{ fila.proveedor || '—' }}</td><td>{{ fila.numeroLote || '—' }}</td><td>${{ fila.precio | number:'1.2-2' }}</td><td>{{ fila.stock }}</td></tr>
-                        }
-                      </tbody>
-                    </table>
-                  </div>
-                } @else { <p class="muted">Sin existencias registradas.</p> }
               </article>
             }
           </div>

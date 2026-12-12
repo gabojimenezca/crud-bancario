@@ -29,7 +29,7 @@ textarea { resize: vertical; }
 .login-card form { display: grid; gap: 1rem; margin-top: 1.6rem; }
 .shell { width: min(100% - 2rem, 68rem); margin-inline: auto; }
 .top { background: #fff; border-bottom: 1px solid #d6e1da; }
-.top-inner, .page-head, .section-head, .product-head, .pager { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.top-inner, .page-head, .section-head, .pager { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .top-inner { min-height: 4.25rem; }
 .content { padding-block: 2.2rem 3rem; }
 .page-head { margin-bottom: 1.65rem; }
@@ -38,10 +38,9 @@ textarea { resize: vertical; }
 .search label { width: min(100%, 24rem); }
 .product-list { margin-top: 1rem; }
 .product { padding-block: 1.1rem; border-top: 1px solid #e1e8e3; overflow-wrap: anywhere; }
-.product-head { align-items: start; margin-bottom: .65rem; }
 .actions { display: flex; justify-content: flex-end; gap: .5rem; flex-wrap: wrap; }
 .empty { padding: 2rem 0 1rem; text-align: center; color: #52665e; }
-.table-wrap { overflow-x: auto; }
+.table-wrap { overflow-x: auto; margin-top: .65rem; }
 table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 th, td { text-align: left; padding: .55rem .6rem; border-bottom: 1px solid #e1e8e3; }
 th { background: #edf5ef; }
@@ -64,7 +63,7 @@ summary { cursor: pointer; }
 .confirm { margin-bottom: 1rem; display: grid; gap: .65rem; }
 @media (max-width: 640px) {
   .content { padding-top: 1.4rem; }
-  .page-head, .product-head { align-items: start; flex-direction: column; }
+  .page-head { align-items: start; flex-direction: column; }
   .existencia { grid-template-columns: 1fr 1fr; }
   .pager { justify-content: space-between; gap: .4rem; }
 }
@@ -72,3 +71,7 @@ summary { cursor: pointer; }
 .login-card .registro { margin-top: .75rem; width: 100%; }
 .login-card .aviso { margin: .85rem 0 0; }
 .login-card .editor { margin-top: 1rem; }
+
+th.accion, td.accion { width: 1%; text-align: center; vertical-align: top; }
+.icono-accion { display: inline-grid; place-items: center; min-width: 2.65rem; padding: 0; }
+.icono-accion span { font-family: "Segoe UI Symbol", "Segoe UI", sans-serif; font-size: 1.2rem; line-height: 1; }

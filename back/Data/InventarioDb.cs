@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 
 public sealed class InventarioDb(DbContextOptions<InventarioDb> options) : DbContext(options)
 {
@@ -9,6 +9,13 @@ public sealed class InventarioDb(DbContextOptions<InventarioDb> options) : DbCon
 
     protected override void OnModelCreating(ModelBuilder model)
     {
+        model.Entity<Parametros>(entity =>
+        {
+            entity.ToTable("Parametros");
+            entity.Property(p => p.Id).ValueGeneratedNever();
+            entity.Property(p => p.PrecioMin).HasPrecision(18, 2);
+            entity.Property(p => p.PrecioMax).HasPrecision(18, 2);
+        });
         model.Entity<Usuario>(entity =>
         {
             entity.ToTable("Usuarios");
