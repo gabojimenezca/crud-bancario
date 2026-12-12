@@ -1,6 +1,6 @@
-﻿# API de inventario
+# API de inventario
 
-Requiere el SDK .NET 10 y la base ChallengeInventario creada con el script SQL de esta entrega. El proyecto usa autenticación integrada de Windows para SQL Server Express. Ajusta ConnectionStrings__Inventario si usas otra instancia.
+Requiere el SDK .NET 10 y la base ChallengeInventario creada con el [script SQL](../bd/CrearBaseInventario.sql). El proyecto usa autenticación integrada de Windows para SQL Server Express. Ajusta ConnectionStrings__Inventario si usas otra instancia.
 
 Desde esta carpeta, en PowerShell, genera una clave JWT local:
 
